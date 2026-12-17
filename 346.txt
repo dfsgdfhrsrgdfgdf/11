@@ -1,0 +1,70 @@
+Last login: Thu Dec 17 19:52:15 2026 from 201.58.179.213
+root@specific-pink:~# echo "===== XRAY INBOUND SETTINGS ====="
+jq '
+.inbounds[] |
+{
+  tag,
+  listen,
+  port,
+  network: .streamSettings.network,
+  sockopt: .streamSettings.sockopt
+}
+' /usr/local/etc/xray/config.json
+
+echo "===== NGINX XHTTP LOCATION ====="
+grep -n -B 8 -A 30 -E 'xhttp-|proxy_pass' \
+/etc/nginx/sites-available/cloud.0bloko.space \
+| sed -E 's#/xhttp-[0-9a-f]{32}#/XHTTP_PATH_REDACTED#g'
+===== XRAY INBOUND SETTINGS =====
+{
+  "tag": null,
+  "listen": "127.0.0.1",
+  "port": 10000,
+  "network": "xhttp",
+  "sockopt": null
+}
+===== NGINX XHTTP LOCATION =====
+39-    location = /.well-known/caldav {
+40-        return 301 /remote.php/dav/;
+41-    }
+42-
+43-    location ^~ /.well-known {
+44-        return 301 /index.php$request_uri;
+45-    }
+46-
+47:    location ^~ /XHTTP_PATH_REDACTED/ {
+48:        proxy_pass http://127.0.0.1:10000;
+49-        proxy_http_version 1.1;
+50-        proxy_set_header Host $host;
+51-        proxy_set_header X-Real-IP $remote_addr;
+52-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+53-        proxy_set_header X-Forwarded-Proto https;
+54-        proxy_set_header Connection "";
+55-        proxy_buffering off;
+56-        proxy_request_buffering off;
+57-        proxy_read_timeout 3600s;
+58-        proxy_send_timeout 3600s;
+59-    }
+60-
+61-
+62-    location ^~ /speedtest/ {
+63-        alias /var/www/html/speedtest/;
+64-        autoindex off;
+65-        default_type application/octet-stream;
+66-    }
+67-
+68-
+69-    location / {
+70:        proxy_pass http://127.0.0.1:8080;
+71-        proxy_http_version 1.1;
+72-
+73-        proxy_set_header Host $host;
+74-        proxy_set_header X-Real-IP $remote_addr;
+75-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+76-        proxy_set_header X-Forwarded-Proto https;
+77-        proxy_set_header X-Forwarded-Host $host;
+78-
+79-        proxy_buffering off;
+80-        proxy_request_buffering off;
+81-    }
+82-}
